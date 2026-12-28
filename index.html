@@ -337,7 +337,8 @@ function load(){
 }
 
 load().then(([dias,ibge,eua])=>{
-  dias=dias.map(d=>({...d,indice:+d.indice,lojas:+d.lojas,acima:+d.acima,elegiveis:+d.elegiveis,vendas:+d.vendas})).filter(d=>!isNaN(d.indice));
+  const nn=v=>v===''||v==null?null:+v,i2=v=>v==null?'–':int(v);
+  dias=dias.map(d=>({...d,indice:+d.indice,lojas:nn(d.lojas),acima:nn(d.acima),elegiveis:nn(d.elegiveis),vendas:nn(d.vendas)})).filter(d=>!isNaN(d.indice));
   ibge=ibge.map(d=>({m:d.mes,v:+d.var_aa}));eua=eua.map(d=>({m:d.mes,v:+d.var_aa}));window.__ib=ibge;window.__us=eua;
   const last=dias[dias.length-1],prev=dias[dias.length-2];
   const media=d3.mean(dias,d=>d.indice),aq=dias.filter(d=>d.indice>0).length/dias.length*100;
@@ -358,7 +359,7 @@ load().then(([dias,ibge,eua])=>{
   const[est,cor]=estado(last.indice);
   set('g-val',pct(last.indice));
   const bd=document.getElementById('g-badge');bd.textContent=est;bd.style.background=cor+'26';bd.style.color=cor;
-  set('g-date',DIAS[last.dia_semana]+', '+dl(last.data)+' · '+int(last.lojas)+' lojas com venda');
+  set('g-date',DIAS[last.dia_semana]+', '+dl(last.data)+(last.lojas==null?'':' · '+int(last.lojas)+' lojas com venda'));
   gauge(last.indice);
 
   // leitura
@@ -374,7 +375,7 @@ load().then(([dias,ibge,eua])=>{
   const g=d3.rollup(dias,v=>d3.mean(v,d=>d.indice),d=>d.dia_semana);
   const dsem=ordem.filter(k=>g.has(k)).map(k=>({x:k,y:g.get(k)}));
   const draw=()=>{
-    bars('g-dias',dias.map(d=>({x:d.data,y:d.indice,d})),dd,{labels:false,h:280,tip:r=>DIAS[r.d.dia_semana]+', '+dl(r.x)+' · '+pct(r.y)+' · '+int(r.d.lojas)+' lojas'});
+    bars('g-dias',dias.map(d=>({x:d.data,y:d.indice,d})),dd,{labels:false,h:280,tip:r=>DIAS[r.d.dia_semana]+', '+dl(r.x)+' · '+pct(r.y)+(r.d.lojas==null?'':' · '+int(r.d.lojas)+' lojas')});
     bars('g-semanas',semanas,dd,{tip:r=>'Semana de '+dl(r.x)+' · '+pct(r.y)+' ('+r.n+' dias)'});
     bars('g-dsem',dsem,s=>s);
     lines('g-ext',[{nome:'Brasil',cor:C.azul,pts:ibge},{nome:'EUA',cor:C.roxo,pts:eua}]);
@@ -383,7 +384,7 @@ load().then(([dias,ibge,eua])=>{
   draw();let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});
   const tb=document.getElementById('tabela');
   dias.slice().reverse().forEach(d=>{const tr=tb.insertRow();
-    [dl(d.data),d.dia_semana,null,int(d.lojas),int(d.acima),int(d.elegiveis),int(d.vendas)].forEach((c,i)=>{const td=tr.insertCell();if(i===2){const s=document.createElement('span');s.className='pill '+(d.indice>=0?'pos':'neg');s.textContent=pct(d.indice);td.appendChild(s)}else td.textContent=c})});
+    [dl(d.data),d.dia_semana,null,i2(d.lojas),i2(d.acima),i2(d.elegiveis),i2(d.vendas)].forEach((c,i)=>{const td=tr.insertCell();if(i===2){const s=document.createElement('span');s.className='pill '+(d.indice>=0?'pos':'neg');s.textContent=pct(d.indice);td.appendChild(s)}else td.textContent=c})});
 }).catch(()=>{document.getElementById('insight').textContent='Não foi possível carregar os dados agora. Tente novamente em instantes.'});
 
 function gauge(v){
