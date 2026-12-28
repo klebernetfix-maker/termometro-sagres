@@ -218,6 +218,15 @@ footer .wrap{max-width:none}
       <div class="chart" id="g-infl" role="img" aria-label="IPCA geral e de alimentação fora do domicílio"></div>
       <div class="legend"><span><i class="sw" style="background:#DC2626"></i>Alimentação fora do domicílio</span><span><i class="sw" style="background:#94A3B8"></i>IPCA geral</span></div>
       <p class="note" id="x-real"></p></div>
+    <div class="card" style="margin-top:16px"><h3>Dólar, bolsa e o nosso índice</h3><p class="sub">Barras: índice diário do Termômetro. Linhas: quanto o dólar e o Ibovespa variaram desde o primeiro dia da série. Serve de contexto; poucas semanas ainda não provam relação de causa.</p>
+      <div class="kpis" style="margin:4px 0 12px">
+        <div class="kpi"><div class="t">Dólar (PTAX)</div><div class="v" id="f-usd">—</div><div class="s" id="f-usd-s">—</div></div>
+        <div class="kpi"><div class="t">Ibovespa</div><div class="v" id="f-ibov">—</div><div class="s" id="f-ibov-s">—</div></div>
+        <div class="kpi"><div class="t">Selic (meta)</div><div class="v" id="f-selic">—</div><div class="s" id="f-selic-s">—</div></div>
+      </div>
+      <div class="chart" id="g-fin" role="img" aria-label="Índice do Termômetro com variação do dólar e do Ibovespa"></div>
+      <div class="legend"><span><i class="sw" style="background:linear-gradient(#3B82F6,#7C6FE6)"></i>Índice do Termômetro</span><span><i class="sw" style="background:#F59E0B"></i>Dólar (variação acumulada)</span><span><i class="sw" style="background:#0F766E"></i>Ibovespa (variação acumulada)</span></div>
+      <p class="note" id="f-note"></p></div>
   </section>
 
   </div>
@@ -443,6 +452,31 @@ function bars(id,rows,xf,o={}){
     .on('pointerleave',()=>tip.style('display','none'));
   if(o.labels!==false&&x.bandwidth()>28)svg.selectAll('text.v').data(rows).join('text').attr('class','v').attr('x',d=>x(d.x)+x.bandwidth()/2).attr('y',d=>d.y>=0?y(d.y)-6:y(d.y)+14).attr('text-anchor','middle').attr('font-size',11).attr('font-weight',700).attr('fill','#1E293B').text(d=>pct(d.y));
 }
+function fin(id,D,FX){
+  const el=document.getElementById(id);if(!el||!FX)return;el.innerHTML='';
+  const dias=D.map(d=>({x:d.data,y:+d.indice})).filter(d=>!isNaN(d.y));if(!dias.length)return;
+  const F=new Map(FX.dias.map(e=>[e[0],e]));const x0=dias[0].x;
+  const base=k=>{const r=FX.dias.filter(e=>e[0]<=x0&&e[k]!=null).pop()||FX.dias.find(e=>e[k]!=null);return r?r[k]:null};
+  const bu=base(1),bi=base(2);let lu=null,lb=null;
+  const pts=dias.map(d=>{const e=F.get(d.x);if(e&&e[1]!=null)lu=e[1];if(e&&e[2]!=null)lb=e[2];return{x:d.x,y:d.y,u:lu==null?null:(lu/bu-1)*100,b:lb==null?null:(lb/bi-1)*100}});
+  const W=el.clientWidth||600,H=280,m={t:16,r:10,b:28,l:42};
+  const x=d3.scaleBand().domain(pts.map(d=>d.x)).range([m.l,W-m.r]).padding(.25);
+  const all=pts.flatMap(d=>[d.y,d.u,d.b]).filter(v=>v!=null);
+  const y=d3.scaleLinear().domain([Math.min(0,d3.min(all)),Math.max(0,d3.max(all))]).nice().range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  const every=Math.ceil(pts.length/Math.max(1,Math.floor((W-m.l)/48)));
+  axes(svg,x,y,W,H,m,pts.map(d=>d.x).filter((_,i)=>i%every===0),dd);
+  svg.selectAll('rect.b').data(pts).join('rect').attr('x',d=>x(d.x)).attr('width',x.bandwidth()).attr('y',d=>y(Math.max(0,d.y))).attr('height',d=>Math.abs(y(d.y)-y(0))).attr('rx',3).attr('fill',d=>d.y>=0?'#93A8F4':'#FCA5A5');
+  const cx=d=>x(d.x)+x.bandwidth()/2;
+  [['u','#F59E0B'],['b','#0F766E']].forEach(([k,c])=>{const ln=d3.line().defined(d=>d[k]!=null).x(cx).y(d=>y(d[k]));
+    svg.append('path').attr('d',ln(pts)).attr('fill','none').attr('stroke',c).attr('stroke-width',2.5);
+    svg.append('g').selectAll('circle').data(pts.filter(d=>d[k]!=null)).join('circle').attr('cx',cx).attr('cy',d=>y(d[k])).attr('r',2.5).attr('fill','#fff').attr('stroke',c).attr('stroke-width',1.8)});
+  const tip=d3.select(el).append('div').attr('class','tip');
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
+    .on('pointermove',ev=>{const[px,py]=d3.pointer(ev,el);const d=pts.reduce((a,c)=>Math.abs(cx(c)-px)<Math.abs(cx(a)-px)?c:a,pts[0]);
+      tip.text(dl(d.x)+' · índice '+pct(d.y)+(d.u!=null?' · dólar '+pct(d.u):'')+(d.b!=null?' · Ibovespa '+pct(d.b):''));place(tip,el,cx(d),py,W)})
+    .on('pointerleave',()=>tip.style('display','none'));
+}
 function lines(id,series){
   const el=document.getElementById(id);el.innerHTML='';
   const meses=Array.from(new Set(series.flatMap(s=>s.pts.map(p=>p.m)))).sort();
@@ -503,6 +537,13 @@ d3.json('data/extras.json?v='+Date.now()).then(X=>d3.csv('data/termometro_dias.c
  const c=X.cpi_us[X.cpi_us.length-1];s('x-cpi',loc.format('.1f')(c[1])+'%');s('x-cpi-s','food away from home até '+mes(c[0]));
  s('x-icva',p(X.icva.varejo_real));s('x-icva-s','varejo em '+mes(X.icva.mes)+', já sem a inflação');
  s('x-real','Leitura: com o preço de comer fora subindo '+loc.format('.1f')(li[4])+'% em 12 meses, a loja precisa faturar pelo menos isso a mais que no ano passado só para vender o mesmo volume. O Termômetro compara com as 4 semanas anteriores, então a inflação de um mês (cerca de '+loc.format('.1f')(li[3])+'%) quase não pesa nele.');
+ if(X.financeiro){const F=X.financeiro.dias,lu=F.filter(e=>e[1]!=null),li2=F.filter(e=>e[2]!=null);
+  const ref=(arr,k)=>{const l=arr[arr.length-1],t=new Date(l[0]+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-7);const r=arr.filter(e=>e[0]<=t.toISOString().slice(0,10)).pop()||arr[0];return[l,(l[k]/r[k]-1)*100]};
+  const[u,du]=ref(lu,1),[b,db]=ref(li2,2);
+  s('f-usd','R$ '+loc.format('.2f')(u[1]));s('f-usd-s',p(du)+' em 7 dias · '+dd(u[0]));
+  s('f-ibov',loc.format(',.0f')(b[2]));s('f-ibov-s',p(db)+' em 7 dias · '+dd(b[0]));
+  s('f-selic',loc.format('.2f')(X.financeiro.selic[1])+'% a.a.');s('f-selic-s','em '+dd(X.financeiro.selic[0]));
+  s('f-note','Dólar mais alto encarece trigo, queijo, óleo e embalagem, e aperta a margem. Bolsa em queda costuma vir antes de consumo mais fraco. Fontes: '+X.financeiro.fontes)}
  const T=X.ticket_semanas,tf=T[0],tl=T[T.length-1];
  s('t-ult',brl(tl[1]));s('t-ult-s','semana de '+dd(tl[0]));s('t-pri',brl(tf[1]));s('t-pri-s','semana de '+dd(tf[0]));
  s('t-vpl',loc.format('.1f')(tl[2]));s('t-vpl-s','era '+loc.format('.1f')(tf[2])+' na semana de '+dd(tf[0]));
@@ -510,6 +551,7 @@ d3.json('data/extras.json?v='+Date.now()).then(X=>d3.csv('data/termometro_dias.c
  const rows=D.filter(d=>d.ticket).map(d=>({data:d.data,ticket:+d.ticket,vpl:+d.vendas_por_loja,dia:d.dia_semana}));
  const draw2=()=>{
   lines('g-ext',[{nome:'Brasil',cor:'#3B82F6',pts:window.__ib||[]},{nome:'EUA',cor:'#7C6FE6',pts:window.__us||[]},{nome:'Europa',cor:'#14B8A6',pts:X.eu.map(e=>({m:e[0],v:e[1]}))}]);
+  fin('g-fin',D,X.financeiro);
   lines('g-infl',[{nome:'Comer fora',cor:'#DC2626',pts:I.map(e=>({m:e[0],v:e[4]}))},{nome:'IPCA geral',cor:'#94A3B8',pts:I.map(e=>({m:e[0],v:e[2]}))}]);
   simple('g-ticket',rows.map(r=>({x:r.data,y:r.ticket,d:r})),v=>'R$ '+loc.format(',.0f')(v),r=>r.d.dia+' '+dl(r.x)+' · '+brl(r.y));
   simple('g-vpl',rows.map(r=>({x:r.data,y:r.vpl,d:r})),v=>loc.format('.0f')(v),r=>r.d.dia+' '+dl(r.x)+' · '+loc.format('.1f')(r.y)+' vendas por loja');
