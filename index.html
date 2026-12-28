@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termômetro do Mercado · Sagres</title>
+<meta name="claude:search" content="Termômetro do Mercado da Sagres, versão para clientes: índice diário do food service, pedidos e ticket, Brasil e mundo, segmentos, lojas x mercado em totais, expectativa 2027 e resumo da semana. Sem lojas identificadas.">
+<meta name="description" content="O pulso diário de bares, restaurantes e delivery: índice de aquecimento das vendas medido pela Sagres Automação, comparado com o Brasil (IBGE) e os EUA.">
+<meta name="theme-color" content="#1E293B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233B82F6'/%3E%3Cpath d='M32 12a7 7 0 0 0-7 7v17.5a11 11 0 1 0 14 0V19a7 7 0 0 0-7-7z' fill='white'/%3E%3Ccircle cx='32' cy='45' r='6' fill='%237C6FE6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{--azul:#3B82F6;--roxo:#7C6FE6;--esc:#0F172A;--esc2:#1E293B;--cinza:#64748B;--claro:#EEF2FF;--borda:#E2E8F0;--bg:#F6F8FC;--ok:#16A34A;--bad:#DC2626;--warn:#F59E0B}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--esc2);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--azul),var(--roxo));display:grid;place-items:center;font-style:normal;font-size:16px}
+.logo small{font-weight:500;opacity:.6;font-size:12px;margin-left:4px}
+nav a{color:#CBD5E1;text-decoration:none;font-size:14px;margin-left:22px}nav a:hover{color:#fff}
+.navlinks{display:flex}@media(max-width:640px){.navlinks{display:none}}
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(124,111,230,.45),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(59,130,246,.35),transparent 60%),var(--esc);color:#fff;padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#A5B4FC;background:rgba(165,180,252,.12);padding:6px 12px;border-radius:99px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:18px 0 16px;font-weight:800}
+h1 span{background:linear-gradient(90deg,#93C5FD,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:18px;line-height:1.6;color:#CBD5E1;margin:0 0 24px;max-width:56ch}
+.insight{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.55;color:#E2E8F0}
+.insight b{color:#fff}
+.gauge-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 22px 22px;text-align:center}
+.gauge-card .lbl{font-size:13px;color:#94A3B8;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.gauge-val{font-size:56px;font-weight:800;letter-spacing:-.03em;margin-top:-18px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.gauge-date{color:#94A3B8;font-size:13px;margin-top:10px}
+section.block{padding:48px 0 8px}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-h h2{font-size:26px;letter-spacing:-.02em;margin:0;font-weight:800}
+.sec-h p{margin:4px 0 0;color:var(--cinza);max-width:70ch;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:-34px;position:relative}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:20px;box-shadow:0 10px 30px -18px rgba(15,23,42,.35)}
+.kpi .t{font-size:13px;color:var(--cinza);font-weight:500}
+.kpi .v{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--cinza)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:22px;min-width:0}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.card .sub{margin:0 0 14px;color:var(--cinza);font-size:13px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.chart{position:relative;min-height:240px}.chart svg{display:block;width:100%;overflow:visible}
+.tick text{fill:#94A3B8;font-size:11px;font-family:Inter,system-ui,sans-serif}.tick line{stroke:#EEF2F7}.domain{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--esc);color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:3;display:none;box-shadow:0 8px 20px rgba(15,23,42,.25)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--cinza);margin-top:8px}
+.sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.note{font-size:12px;color:var(--cinza);margin-top:10px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--borda);text-align:right;white-space:nowrap}
+th{color:var(--cinza);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+tbody tr:hover{background:#F8FAFF}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-weight:700;font-size:12px}
+.pill.pos{background:#DCFCE7}.pill.neg{background:#FEE2E2}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.method .card p{color:var(--cinza);font-size:14px;line-height:1.6;margin:0}
+.num{width:34px;height:34px;border-radius:10px;background:var(--claro);color:var(--azul);display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.cta{margin:56px 0 0;background:linear-gradient(120deg,var(--esc2),#312E81);color:#fff;border-radius:22px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta h3{margin:0 0 6px;font-size:22px}.cta p{margin:0;color:#CBD5E1}
+.btn{background:#fff;color:var(--esc);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;display:inline-block}
+footer{color:var(--cinza);font-size:13px;padding:36px 0 44px;text-align:center}
+.skel{color:transparent!important;background:linear-gradient(90deg,#EEF2F7,#F8FAFC,#EEF2F7);background-size:200% 100%;border-radius:8px;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:30px 0 0;border-bottom:1px solid var(--borda)}
+.tabs a{flex:none;padding:12px 16px;min-height:44px;text-decoration:none;color:var(--cinza);font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--esc2);border-color:var(--azul)}
+.tabpane[hidden]{display:none}
+.dist{display:flex;height:38px;border-radius:12px;overflow:hidden;margin:10px 0 8px}
+.dist span{display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.hbar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 70px 70px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--borda)}
+.hbar i{display:block;height:12px;border-radius:6px}
+.hbar.hd{color:var(--cinza);font-size:12px;font-weight:600}
+.flag{font-size:12px;color:#92400E;background:#FEF3C7;border-radius:99px;padding:3px 10px;display:inline-block}
+.press{max-width:780px}.press h3{font-size:28px;line-height:1.15;margin:6px 0 12px}.press p{font-size:16px;margin:0 0 12px;line-height:1.6}
+.press .src{font-size:12px;color:var(--cinza);border-top:1px solid var(--borda);padding-top:12px;margin-top:14px}
+.copy{border:0;background:var(--esc2);color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+
+/* ---- visual Squalus Admin ---- */
+body{padding-left:248px;background:#F3F5FA}
+.side{position:fixed;inset:0 auto 0 0;width:248px;z-index:20;color:#fff;background:linear-gradient(176deg,#4D82F3 0%,#5B7AF0 42%,#7B71EE 100%);display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto}
+.side .brand{display:block;padding:4px 8px 6px}.side .brand img{width:170px;height:auto;display:block}
+.side .sub{font-size:12px;font-weight:600;opacity:.85;padding:0 8px 16px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:12px}
+.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:14px 8px 6px}
+.side a.it{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;min-height:42px}
+.side a.it:hover{background:rgba(255,255,255,.12)}
+.side a.it[aria-current]{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.side a.it svg{width:18px;height:18px;flex:none;opacity:.95}
+.side .foot{margin-top:auto;font-size:11px;opacity:.75;padding:14px 8px 0}
+nav,.tabs{display:none!important}
+.hero{margin:22px 24px 0;border-radius:18px;padding:34px 0 64px;background:radial-gradient(700px 360px at 90% 0%,rgba(123,113,238,.45),transparent 60%),linear-gradient(135deg,#1E4FD6 0%,#173FB0 55%,#12318C 100%)}
+.hero .wrap{max-width:none;padding:0 30px}
+.hero h1{font-size:clamp(28px,3.6vw,42px)}
+.hero h1 span{background:linear-gradient(90deg,#BFDBFE,#DDD6FE);-webkit-background-clip:text;background-clip:text}
+.hero p.lead{color:#DBEAFE;font-size:16px}
+.eyebrow{color:#fff;background:rgba(255,255,255,.16)}
+.gauge-card{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22)}
+.gauge-card .lbl,.gauge-date{color:#DBEAFE}
+main.wrap{max-width:none;padding:0 24px}
+.kpis{margin:-34px 22px 0}
+footer .wrap{max-width:none}
+.cen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}.cc{background:#fff;border-radius:16px;padding:18px 20px;border-top:5px solid;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06)}.cc .cn{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em}.cc .cv{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;color:#1E293B}.cc .cs{font-size:13px;color:#475569;font-weight:600}.cc p{margin:10px 0 0;font-size:14px;line-height:1.5;color:#64748B}
+.exp-hl{display:grid;grid-template-columns:1.4fr 1fr;gap:18px 26px;align-items:center;text-decoration:none;color:#fff;border-radius:18px;padding:24px 26px;background:linear-gradient(120deg,#4D82F3 0%,#5B7AF0 45%,#7B71EE 100%);box-shadow:0 10px 30px rgba(77,130,243,.28);position:relative}.exp-hl:hover{filter:brightness(1.04)}.exp-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:999px}.exp-hl h3{font-size:clamp(20px,2.4vw,28px);font-weight:800;margin:10px 0 6px;letter-spacing:-.01em;color:#fff}.exp-hl p{margin:0;color:#E0E7FF;font-size:15px;line-height:1.5}.exp-r{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.exp-r div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px;text-align:center}.exp-r b{display:block;font-size:22px;font-weight:800}.exp-r small{display:block;font-size:12px;color:#E0E7FF;font-weight:600}.exp-r i{display:block;font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.exp-r div.base{background:#fff;color:#1E293B}.exp-r div.base small{color:#475569}.exp-go{grid-column:1/-1;font-weight:700;font-size:14px;color:#fff;opacity:.95}@media(max-width:900px){.exp-hl{grid-template-columns:1fr;padding:20px}.exp-r b{font-size:18px}}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.tc{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);display:flex;flex-direction:column;gap:8px}.tc .tt{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4D82F3;background:#EEF2FF;padding:4px 9px;border-radius:999px}.tc h3{margin:2px 0 0;font-size:17px;color:#1E293B}.tc .tn{font-size:30px;font-weight:800;color:#1E293B;letter-spacing:-.02em;line-height:1}.tc .tn small{display:block;font-size:12px;font-weight:600;color:#64748B;letter-spacing:0;margin-top:4px}.tc p{margin:0;font-size:14px;line-height:1.55;color:#475569}.tc .ta{background:#F0FDF4;border-left:3px solid #16A34A;padding:8px 10px;border-radius:8px;color:#14532D;font-size:13.5px}.tc .tf{font-size:12px;color:#94A3B8;margin-top:auto}.sg2{display:grid;gap:14px}.sc{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);display:grid;grid-template-columns:110px 1fr;gap:6px 18px}.sc .pr{grid-row:1/span 5;align-self:start;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border-radius:10px;text-align:center}.sc h3{margin:0;font-size:17px;color:#1E293B}.sc p{margin:0;font-size:14px;line-height:1.5;color:#475569}.sc p b{color:#1E293B}@media(max-width:700px){.sc{grid-template-columns:1fr}.sc .pr{grid-row:auto;justify-self:start}}
+.an-doc{align-self:flex-start;white-space:nowrap;text-decoration:none;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(90deg,#4D82F3,#7B71EE);padding:10px 16px;border-radius:10px}.an-al{display:grid;gap:8px}.an-al div{padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.45}.an-al .r{background:#FEF2F2;color:#991B1B;border-left:4px solid #DC2626}.an-al .g{background:#F0FDF4;color:#14532D;border-left:4px solid #16A34A}.an-h{margin:26px 0 12px;font-size:18px;color:#1E293B}.an-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.an-c div{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06)}.an-c b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#EEF2FF;color:#4D82F3;font-size:14px}.an-c h4{margin:8px 0 6px;font-size:16px;color:#1E293B}.an-c p{margin:0;font-size:14px;line-height:1.5;color:#475569}
+.mtop{display:none}
+.hero .badge{background:#fff!important}
+@media(max-width:900px){body{padding-left:0;padding-top:60px}
+ .mtop{display:flex;position:fixed;top:0;left:0;right:0;height:60px;z-index:30;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;background:linear-gradient(90deg,#4D82F3,#7B71EE)}
+ .mtop img{height:34px;width:auto}
+ .mtop button{border:0;background:rgba(255,255,255,.2);color:#fff;font:600 15px Inter,sans-serif;padding:10px 14px;border-radius:10px;min-height:44px;cursor:pointer}
+ .side{z-index:40;transform:translateX(-105%);transition:transform .2s ease;top:0;width:270px;box-shadow:0 0 40px rgba(0,0,0,.25)}
+ body.menu-on .side{transform:none}
+ .ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:35;display:none}body.menu-on .ov{display:block}
+ .hero{margin:12px 10px 0}.hero .wrap{padding:0 18px}main.wrap{padding:0 10px}.kpis{margin:-34px 8px 0}}
+</style>
+</head>
+<body>
+<div class="mtop"><img src="logo-sagres.png" alt="Sagres Food System"><button id="menu-btn" type="button" aria-label="Abrir menu">☰ Menu</button></div>
+<div class="ov" id="menu-ov"></div>
+<aside class="side" aria-label="Menu">
+  <a class="brand" href="#mercado"><img src="logo-sagres.png" alt="Sagres Food System"></a>
+  <div class="sub">Termômetro do Mercado</div>
+  <div class="grp">Análise</div>
+  <a class="it" href="#mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Mercado</a>
+  <a class="it" href="#expectativa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Expectativa 2027</a>
+  <a class="it" href="#ticket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>Pedidos e ticket</a>
+  <a class="it" href="#mundo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Brasil e mundo</a>
+  <a class="it" href="#tendencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>Tendências</a>
+  <a class="it" href="#segmentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Segmentos</a>
+  <a class="it" href="#semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Próxima semana</a>
+  <div class="grp">Lojas</div>
+  <a class="it" href="#lojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Lojas x mercado</a>
+  <div class="grp">Comunicação</div>
+  <a class="it" href="#boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Resumo da semana</a>
+  <a class="it" href="#metodologia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>Metodologia</a>
+  <div class="foot">Sagres Automação · Londrina, PR</div>
+</aside>
+<nav><div class="wrap">
+  <div class="logo"><i>🌡</i>Sagres <small>Termômetro do Mercado</small></div>
+  <div class="navlinks"></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow"><span class="dot"></span>Atualizado todos os dias</span>
+    <h1>O pulso diário do <span>food service</span></h1>
+    <p class="lead">Medimos, todos os dias, o aquecimento das vendas de centenas de bares, restaurantes e operações de delivery.</p>
+    <div class="insight" id="insight">Carregando a leitura do mercado…</div>
+  </div>
+  <div class="gauge-card">
+    <div class="lbl">Índice do último dia</div>
+    <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Termômetro do índice do último dia"></svg>
+    <div class="gauge-val" id="g-val">—</div>
+    <div class="badge" id="g-badge">—</div>
+    <div class="gauge-date" id="g-date">—</div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="t">Média do período</div><div class="v skel" id="k-media">+0,0%</div><div class="s" id="k-media-s">índice médio por dia</div></div>
+    <div class="kpi"><div class="t">Dias aquecidos</div><div class="v skel" id="k-aq">00%</div><div class="s" id="k-aq-s">dias com índice acima de zero</div></div>
+    <div class="kpi"><div class="t">Lojas acompanhadas</div><div class="v skel" id="k-lojas">000</div><div class="s">média de lojas com venda por dia</div></div>
+    <div class="kpi"><div class="t">Brasil · Alimentação (IBGE)</div><div class="v skel" id="k-ibge">+0,0%</div><div class="s" id="k-ibge-s">volume contra o mesmo mês do ano anterior</div></div>
+  </div>
+
+  <div class="tabs" role="navigation" aria-label="Seções">
+    <a href="#mercado">Mercado</a><a href="#ticket">Pedidos e ticket</a><a href="#mundo">Brasil e mundo</a><a href="#segmentos">Segmentos</a><a href="#lojas">Lojas x mercado</a><a href="#semana">Próxima semana</a><a href="#boletim">Resumo da semana</a><a href="#metodologia">Metodologia</a>
+  </div>
+  <div class="tabpane" data-tab="mercado">
+  <section class="block" style="padding-bottom:0">
+    <a class="exp-hl" href="#expectativa" aria-label="Ver a expectativa para 2027">
+      <div class="exp-l"><span class="exp-tag">Expectativa 2027</span><h3 id="eh-t">Food service deve faturar R$ 575 bi em 2027</h3><p id="eh-s">Cenário base: +6,5% em reais, perto de +1% já sem a inflação. Cresce mais pelo preço do que pelo número de pedidos.</p></div>
+      <div class="exp-r" id="eh-c"></div>
+      <span class="exp-go">Ver os 3 cenários →</span>
+    </a>
+  </section>
+  <section class="block" id="tendencia">
+    <div class="sec-h"><div><h2>Tendência diária</h2><p>Cada barra compara o faturamento do dia com a média das 4 semanas anteriores no mesmo dia da semana. Acima de zero, o mercado está aquecido.</p></div></div>
+    <div class="card"><div class="chart" id="g-dias" role="img" aria-label="Índice de aquecimento por dia"></div></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Média por semana</h3><p class="sub">Semanas de segunda a domingo</p><div class="chart" id="g-semanas" role="img" aria-label="Índice médio por semana"></div></div>
+      <div class="card"><h3>Média por dia da semana</h3><p class="sub">Quais dias aqueceram mais no período</p><div class="chart" id="g-dsem" role="img" aria-label="Índice médio por dia da semana"></div></div>
+    </div>
+  </section>
+
+  </div>
+  <div class="tabpane" data-tab="mundo" hidden>
+  <section class="block" id="externo">
+    <div class="sec-h"><div><h2>Brasil e mundo</h2><p>Variação do setor contra o mesmo mês do ano anterior. As estatísticas oficiais saem com cerca de 40 dias de atraso; o Termômetro Sagres mostra o movimento do dia anterior.</p></div></div>
+    <div class="card">
+      <div class="chart" id="g-ext" role="img" aria-label="Variação anual do setor de alimentação no Brasil e nos EUA"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--azul)"></i>Brasil · Alimentação (IBGE, volume)</span><span><i class="sw" style="background:var(--roxo)"></i>EUA · Food services (Census, nominal)</span><span><i class="sw" style="background:#14B8A6"></i>Europa · Restaurantes e bares (Eurostat, faturamento)</span></div>
+    </div>
+    <div class="kpis" style="margin-top:16px">
+      <div class="kpi"><div class="t">Inflação geral (IPCA 12 meses)</div><div class="v" id="x-ipca">—</div><div class="s" id="x-ipca-s">—</div></div>
+      <div class="kpi"><div class="t">Comer fora (IPCA 12 meses)</div><div class="v neg" id="x-fora">—</div><div class="s">alimentação fora do domicílio, IBGE</div></div>
+      <div class="kpi"><div class="t">EUA · comer fora (CPI 12 meses)</div><div class="v" id="x-cpi">—</div><div class="s" id="x-cpi-s">—</div></div>
+      <div class="kpi"><div class="t">Varejo Brasil (ICVA Cielo)</div><div class="v neg" id="x-icva">—</div><div class="s" id="x-icva-s">—</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Preço de comer fora x inflação geral</h3><p class="sub">IPCA acumulado em 12 meses (%). Quando a linha vermelha fica acima da cinza, o prato está subindo mais que o resto e o cliente sente no bolso.</p>
+      <div class="chart" id="g-infl" role="img" aria-label="IPCA geral e de alimentação fora do domicílio"></div>
+      <div class="legend"><span><i class="sw" style="background:#DC2626"></i>Alimentação fora do domicílio</span><span><i class="sw" style="background:#94A3B8"></i>IPCA geral</span></div>
+      <p class="note" id="x-real"></p></div>
+  </section>
+
+  </div>
+  <div class="tabpane" data-tab="mercado-dados">
+  <section class="block" id="dados">
+    <div class="sec-h"><div><h2>Dias coletados</h2><p>Totais do conjunto de estabelecimentos. Nenhum dado individual de cliente é publicado.</p></div></div>
+    <div class="card"><div class="tablewrap"><table>
+      <thead><tr><th>Data</th><th>Dia</th><th>Índice</th><th>Lojas com venda</th><th>Acima da média</th><th>Elegíveis</th><th>Vendas</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table></div></div>
+  </section>
+
+  </div>
+
+  <div class="tabpane" data-tab="ticket" hidden><section class="block">
+    <div class="sec-h"><div><h2>Pedidos e ticket médio</h2><p>Mostra se o mercado cresce porque vende mais pedidos ou porque cada pedido ficou mais caro. Ticket médio = valor bruto ÷ número de vendas de todas as lojas no dia.</p></div></div>
+    <div class="kpis" style="margin-top:0">
+      <div class="kpi"><div class="t">Ticket médio · última semana</div><div class="v" id="t-ult">—</div><div class="s" id="t-ult-s">—</div></div>
+      <div class="kpi"><div class="t">Ticket médio · 1ª semana</div><div class="v" id="t-pri">—</div><div class="s" id="t-pri-s">—</div></div>
+      <div class="kpi"><div class="t">Vendas por loja por dia · última semana</div><div class="v" id="t-vpl">—</div><div class="s" id="t-vpl-s">—</div></div>
+      <div class="kpi"><div class="t">O que puxou</div><div class="v" style="font-size:22px" id="t-puxou">—</div><div class="s" id="t-puxou-s">—</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Ticket médio por dia (R$)</h3><p class="sub">Dias com poucas lojas abertas, como 24 e 25/12, mudam o ticket porque muda o tipo de loja que abriu.</p><div class="chart" id="g-ticket" role="img" aria-label="Ticket médio por dia"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Vendas por loja por dia</h3><p class="sub">Média de vendas de cada loja aberta no dia.</p><div class="chart" id="g-vpl" role="img" aria-label="Vendas por loja por dia"></div></div>
+  </section></div>
+
+  <div class="tabpane" data-tab="semana" hidden><section class="block">
+    <div class="sec-h"><div><h2>Próxima semana</h2><p>O que esperar de 28/12 a 03/01 e as datas que mexem com o movimento. A referência é a média de cada dia da semana nas semanas normais de dezembro (30/11 a 20/12). É uma estimativa, não uma previsão exata.</p></div></div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th>Data</th><th>Dia</th><th>Referência do dia</th><th style="text-align:left">O que considerar</th></tr></thead><tbody id="cal"></tbody></table></div>
+      <p class="note">Em feriados e vésperas a referência não vale: o número de lojas abertas muda muito, como aconteceu em 24 e 25/12.</p></div>
+    <div class="card" style="margin-top:16px"><h3>Datas que mexem com o movimento</h3><div id="agenda"></div></div>
+  </section></div>
+
+  <div class="tabpane" data-tab="expectativa" hidden><section class="block">
+    <div class="sec-h"><div><h2>Expectativa 2027</h2><p>Três cenários para o faturamento de bares e restaurantes no Brasil em 2027, montados a partir da projeção da Abrasel para 2026 e das expectativas do mercado no Boletim Focus. É uma estimativa da Sagres, não uma previsão garantida.</p></div></div>
+    <div class="kpis" style="margin-top:0">
+      <div class="kpi"><div class="t">Setor em 2026 (Abrasel)</div><div class="v" id="e-2026">—</div><div class="s">projeção de faturamento no ano</div></div>
+      <div class="kpi"><div class="t">PIB 2027 (Focus)</div><div class="v" id="e-pib">—</div><div class="s">crescimento esperado da economia</div></div>
+      <div class="kpi"><div class="t">Inflação 2027 (Focus)</div><div class="v neg" id="e-ipca">—</div><div class="s">IPCA esperado no ano</div></div>
+      <div class="kpi"><div class="t">Selic no fim de 2027</div><div class="v neg" id="e-selic">—</div><div class="s">juros altos seguram o consumo</div></div>
+    </div>
+    <div class="cen" id="cenarios"></div>
+    <div class="card" style="margin-top:16px"><h3>Faturamento do setor (R$ bilhões)</h3><p class="sub">2024 e 2025 realizados, 2026 projeção da Abrasel e 2027 nos três cenários.</p><div class="chart" id="g-exp" role="img" aria-label="Faturamento anual do setor e cenários para 2027"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Como vamos acompanhar</h3>
+      <p class="sub" style="margin-bottom:10px">Todo mês, o crescimento das nossas lojas contra o mesmo mês do ano anterior entra aqui e mostra em qual cenário o mercado está andando.</p>
+      <div class="tablewrap"><table><thead><tr><th>Mês</th><th>Pessimista</th><th>Base</th><th>Otimista</th><th style="text-align:left">Mercado (real)</th></tr></thead><tbody id="acomp"></tbody></table></div>
+      <p class="note">O resultado real de cada mês entra nesta coluna assim que o mês fecha.</p></div>
+    <div class="card" style="margin-top:16px"><h3>De onde vêm os números</h3><ul id="e-fontes" style="margin:6px 0 0;padding-left:18px;line-height:1.7;color:var(--cinza);font-size:14px"></ul></div>
+  </section></div>
+
+  <div class="tabpane" data-tab="tendencias" hidden><section class="block">
+    <div class="sec-h"><div><h2>Tendências do mercado</h2><p>O que está mudando no food service e o que fazer na operação. Fontes de mercado de 2026, com dados mais recentes disponíveis.</p></div></div>
+    <div class="tg" id="tend"></div>
+  </section></div>
+
+  <div class="tabpane" data-tab="segmentos" hidden><section class="block">
+    <div class="sec-h"><div><h2>Segmentos</h2><p>Índice médio das lojas de cada segmento, contra a média das 4 semanas anteriores. Semana do Natal comparada com a semana anterior.</p></div></div>
+    <div class="card"><div class="hbar hd"><span>Segmento</span><span id="s-w2">Semana de 21 a 26/12</span><span>Índice</span><span id="s-w1">14 a 20/12</span></div><div id="segs"></div>
+    <p class="note">Segmentos com base no tipo de estabelecimento. Só aparecem índices gerais, sem identificar lojas.</p></div>
+  </section></div>
+
+  <div class="tabpane" data-tab="lojas" hidden><section class="block">
+    <div class="sec-h"><div><h2>Lojas x mercado</h2><p>Semana de <span id="l-per">21 a 26/12</span>. Cada loja comparada com a própria média das 4 semanas anteriores, e o resultado comparado com o índice do mercado (<span id="l-merc">+17,3%</span>).</p></div></div>
+    <div class="kpis" style="margin-top:0">
+      <div class="kpi"><div class="t">Lojas analisadas</div><div class="v" id="l-total">—</div><div class="s">com venda em 3 dias ou mais na semana</div></div>
+      <div class="kpi"><div class="t">Acima do mercado</div><div class="v pos" id="l-acima">—</div><div class="s">cresceram mais que o mercado</div></div>
+      <div class="kpi"><div class="t">Abaixo do mercado</div><div class="v" style="color:#D97706" id="l-abaixo">—</div><div class="s">cresceram, mas menos que o mercado</div></div>
+      <div class="kpi"><div class="t">Em queda</div><div class="v neg" id="l-queda">—</div><div class="s">venderam menos que a própria média</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Como as lojas se distribuem</h3><div class="dist" id="l-dist"></div><p class="note" id="l-note"></p></div>
+    </section></div>
+
+  <div class="tabpane" data-tab="boletim" hidden><section class="block">
+    <div class="sec-h"><div><h2>Resumo da semana</h2><p>Texto pronto com os números gerais da semana, para ler ou compartilhar.</p></div><button class="copy" id="copiar">Copiar texto</button></div>
+    <article class="card press" id="press">
+      <div class="sub" style="color:var(--azul);font-weight:700">Termômetro do Mercado Food Service · Semana de 21 a 26 de dezembro de 2026</div>
+      <h3>Semana do Natal aquece bares e restaurantes, com alta média de 17,3%</h3>
+      <p>As vendas de bares, restaurantes e delivery acompanhados pela Sagres Automação ficaram, em média, 17,3% acima das quatro semanas anteriores na semana do Natal, o melhor resultado semanal de dezembro, acima dos 13,6% da semana anterior.</p>
+      <p>O pico foi na segunda-feira, 21, com alta de 40,4%, puxada pelas confraternizações de fim de ano. Na véspera e no dia de Natal o movimento caiu, como esperado, e o sábado, 26, fechou 10,9% abaixo da média. Sorveterias e açaís lideraram a semana, seguidos por bares e petiscarias.</p>
+      <p>Em dezembro, até o dia 26, o índice médio foi de 12,4%, com 25 dos 27 dias acima da média. No dado oficial mais recente, o IBGE registrou alta de 3,9% no volume de serviços de alimentação em outubro.</p>
+      <div class="src">Metodologia: faturamento de cada estabelecimento comparado com a média das quatro semanas anteriores no mesmo dia da semana. Base: cerca de 480 estabelecimentos por dia. Fontes: Sagres Automação; IBGE, Pesquisa Mensal de Serviços. Contato: Sagres Automação, (43) 99698-0026.</div>
+    </article>
+  </section></div>
+
+  <div class="tabpane" data-tab="metodologia" hidden>
+  <section class="block" id="metodologia">
+    <div class="sec-h"><div><h2>Metodologia</h2><p>Como o índice é calculado e de onde vêm os dados.</p></div></div>
+    <div class="method">
+      <div class="card"><div class="num">1</div><h3>Mesma loja, mesmo dia</h3><p>Cada estabelecimento é comparado com ele mesmo: o faturamento do dia contra a média das 4 semanas anteriores no mesmo dia da semana. O dia começa às 4h, para incluir a madrugada.</p></div>
+      <div class="card"><div class="num">2</div><h3>Sem distorções</h3><p>Cada loja entra limitada a 2 vezes a própria média, e só participam lojas com venda em pelo menos 2 das 4 semanas. Assim, aberturas e picos isolados não puxam o índice.</p></div>
+      <div class="card"><div class="num">3</div><h3>Contexto oficial</h3><p>Brasil: IBGE, Pesquisa Mensal de Serviços (SIDRA, tabela 8688, Alimentação). EUA: U.S. Census Bureau, via FRED (série RSFSDPN).</p></div>
+    </div>
+  </section>
+  </div>
+
+</main>
+
+<footer><div class="wrap">Termômetro do Mercado · Sagres Automação · Londrina, PR · <span id="upd"></span></div></footer>
+
+<script>
+const loc=d3.formatLocale({decimal:',',thousands:'.',grouping:[3],currency:['R$ ','']});
+const pct=v=>(v>0?'+':'')+loc.format('.1f')(v)+'%';
+const int=loc.format(',d');
+const P=s=>new Date(s+'T00:00:00Z');
+const dd=s=>d3.utcFormat('%d/%m')(P(s));
+const dl=s=>d3.utcFormat('%d/%m/%Y')(P(s));
+const DIAS={Seg:'segunda-feira',Ter:'terça-feira',Qua:'quarta-feira',Qui:'quinta-feira',Sex:'sexta-feira','Sáb':'sábado',Dom:'domingo'};
+const mes=s=>{const[y,m]=s.split('-');return['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m-1]+'/'+y.slice(2)};
+const mesLong=s=>{const[y,m]=s.split('-');return['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+m-1]+' de '+y};
+const C={azul:'#3B82F6',roxo:'#7C6FE6',bad:'#EF4444'};
+const estado=v=>v>=15?['Muito aquecido','#22C55E']:v>=3?['Aquecido','#4ADE80']:v>-3?['Estável','#FBBF24']:v>-10?['Desaquecido','#FB923C']:['Muito desaquecido','#EF4444'];
+
+function load(){
+  if(window.TM_DATA)return Promise.resolve(window.TM_DATA);
+  const b='?v='+Date.now();
+  return Promise.all([d3.csv('data/termometro_dias.csv'+b),d3.csv('data/ibge_alimentacao.csv'+b),d3.csv('data/eua_food_services.csv'+b)]);
+}
+
+load().then(([dias,ibge,eua])=>{
+  dias=dias.map(d=>({...d,indice:+d.indice,lojas:+d.lojas,acima:+d.acima,elegiveis:+d.elegiveis,vendas:+d.vendas})).filter(d=>!isNaN(d.indice));
+  ibge=ibge.map(d=>({m:d.mes,v:+d.var_aa}));eua=eua.map(d=>({m:d.mes,v:+d.var_aa}));window.__ib=ibge;window.__us=eua;
+  const last=dias[dias.length-1],prev=dias[dias.length-2];
+  const media=d3.mean(dias,d=>d.indice),aq=dias.filter(d=>d.indice>0).length/dias.length*100;
+  const lojas=d3.mean(dias,d=>d.lojas);
+  const li=ibge[ibge.length-1];
+  document.querySelectorAll('.skel').forEach(e=>e.classList.remove('skel'));
+  const set=(id,t,c)=>{const e=document.getElementById(id);e.textContent=t;if(c)e.classList.add(c)};
+  set('k-media',pct(media),media>=0?'pos':'neg');
+  set('k-media-s','índice médio de '+dd(dias[0].data)+' a '+dd(last.data));
+  set('k-aq',loc.format('.0f')(aq)+'%');
+  set('k-aq-s',dias.filter(d=>d.indice>0).length+' de '+dias.length+' dias acima de zero');
+  set('k-lojas',int(Math.round(lojas)));
+  set('k-ibge',pct(li.v),li.v>=0?'pos':'neg');
+  set('k-ibge-s','volume em '+mesLong(li.m)+' contra o ano anterior');
+  set('upd','dados até '+dl(last.data));
+
+  // termômetro
+  const[est,cor]=estado(last.indice);
+  set('g-val',pct(last.indice));
+  const bd=document.getElementById('g-badge');bd.textContent=est;bd.style.background=cor+'26';bd.style.color=cor;
+  set('g-date',DIAS[last.dia_semana]+', '+dl(last.data)+' · '+int(last.lojas)+' lojas com venda');
+  gauge(last.indice);
+
+  // leitura
+  const top=dias.slice().sort((a,b)=>b.indice-a.indice)[0];
+  const semanas=d3.rollups(dias,v=>({y:d3.mean(v,d=>d.indice),n:v.length}),d=>{const t=P(d.data);t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)}).sort((a,b)=>a[0]<b[0]?-1:1).map(([x,o])=>({x,y:o.y,n:o.n}));
+  const melhorSem=semanas.slice().sort((a,b)=>b.y-a.y)[0];
+  document.getElementById('insight').innerHTML='';
+  const ins=document.getElementById('insight');
+  const parts=[['No período de ',''],[dl(dias[0].data)+' a '+dl(last.data),'b'],[', o mercado ficou ',''],[media>0?'aquecido':'desaquecido','b'],[', com índice médio de ',''],[pct(media),'b'],['. A semana mais forte foi a de ',''],[dd(melhorSem.x),'b'],[' ('+pct(melhorSem.y)+'), e o maior pico foi em ',''],[dd(top.data),'b'],[' ('+pct(top.indice)+').','']];
+  parts.forEach(([t,tag])=>{const n=tag?document.createElement('b'):document.createTextNode(t);if(tag)n.textContent=t;ins.appendChild(n)});
+
+  const ordem=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const g=d3.rollup(dias,v=>d3.mean(v,d=>d.indice),d=>d.dia_semana);
+  const dsem=ordem.filter(k=>g.has(k)).map(k=>({x:k,y:g.get(k)}));
+  const draw=()=>{
+    bars('g-dias',dias.map(d=>({x:d.data,y:d.indice,d})),dd,{labels:false,h:280,tip:r=>DIAS[r.d.dia_semana]+', '+dl(r.x)+' · '+pct(r.y)+' · '+int(r.d.lojas)+' lojas'});
+    bars('g-semanas',semanas,dd,{tip:r=>'Semana de '+dl(r.x)+' · '+pct(r.y)+' ('+r.n+' dias)'});
+    bars('g-dsem',dsem,s=>s);
+    lines('g-ext',[{nome:'Brasil',cor:C.azul,pts:ibge},{nome:'EUA',cor:C.roxo,pts:eua}]);
+    if(window.__draw2)window.__draw2();
+  };
+  draw();let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});
+  const tb=document.getElementById('tabela');
+  dias.slice().reverse().forEach(d=>{const tr=tb.insertRow();
+    [dl(d.data),d.dia_semana,null,int(d.lojas),int(d.acima),int(d.elegiveis),int(d.vendas)].forEach((c,i)=>{const td=tr.insertCell();if(i===2){const s=document.createElement('span');s.className='pill '+(d.indice>=0?'pos':'neg');s.textContent=pct(d.indice);td.appendChild(s)}else td.textContent=c})});
+}).catch(()=>{document.getElementById('insight').textContent='Não foi possível carregar os dados agora. Tente novamente em instantes.'});
+
+function gauge(v){
+  const svg=d3.select('#gauge'),min=-20,max=40,cx=150,cy=150,r=110;
+  const a=d3.scaleLinear().domain([min,max]).range([-Math.PI/2,Math.PI/2]).clamp(true);
+  const arc=d3.arc().innerRadius(r-18).outerRadius(r).cornerRadius(9);
+  const stops=[[min,-10,'#EF4444'],[-10,-3,'#FB923C'],[-3,3,'#FBBF24'],[3,15,'#4ADE80'],[15,max,'#22C55E']];
+  stops.forEach(([s,e,c])=>svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('d',arc({startAngle:a(s)+.01,endAngle:a(e)-.01})).attr('fill',c).attr('opacity',.9));
+  [min,0,max].forEach(k=>{const an=a(k)-Math.PI/2;svg.append('text').attr('x',cx+Math.cos(an)*(r+16)).attr('y',cy+Math.sin(an)*(r+16)+4).attr('text-anchor','middle').attr('fill','#94A3B8').attr('font-size',11).text((k>0?'+':'')+k+'%')});
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const deg=x=>a(x)*180/Math.PI;
+  const nd=svg.append('g').attr('transform',`translate(${cx},${cy})`);
+  const rot=nd.append('g').attr('transform',`rotate(${reduce?deg(v):deg(min)})`);
+  rot.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',-(r-30)).attr('stroke','#fff').attr('stroke-width',4).attr('stroke-linecap','round');
+  nd.append('circle').attr('r',9).attr('fill','#fff');nd.append('circle').attr('r',4).attr('fill','#0F172A');
+  const gv=document.getElementById('g-val');
+  if(reduce)return;
+  // arcos acendem em sequência
+  svg.selectAll('path').attr('opacity',0).transition().delay((d,i)=>i*90).duration(350).attr('opacity',.9);
+  // ponteiro dá uma volta completa (como painel de carro ligando) e assenta no valor
+  const fmt=x=>pct(Math.round(x*10)/10);
+  const step=(from,to)=>()=>{const i=d3.interpolateNumber(from,to);return t=>{const x=i(t);if(gv)gv.textContent=fmt(x);return `rotate(${deg(x)})`}};
+  rot.transition().delay(300).duration(800).ease(d3.easeCubicInOut).attrTween('transform',step(min,max))
+    .transition().duration(1500).ease(d3.easeElasticOut.amplitude(1).period(.6)).attrTween('transform',step(max,v))
+    .on('end',()=>{
+      if(gv)gv.textContent=pct(v);
+      // depois fica "vivo": oscila bem de leve
+      const idle=()=>rot.transition().duration(1400).ease(d3.easeSinInOut).attr('transform',`rotate(${deg(v)+0.9})`)
+        .transition().duration(1400).ease(d3.easeSinInOut).attr('transform',`rotate(${deg(v)-0.9})`).on('end',idle);
+      idle();
+    });
+}
+
+function axes(svg,x,y,W,H,m,xs,xf){
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v=>v+'%').tickSize(-(W-m.l-m.r)));
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10).tickValues(xs).tickFormat(xf));
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','#94A3B8');
+}
+function place(tip,el,px,py,W){tip.style('display','block');const tw=tip.node().offsetWidth;tip.style('left',Math.min(Math.max(0,px-tw/2),W-tw)+'px').style('top',Math.max(0,py-46)+'px')}
+function bars(id,rows,xf,o={}){
+  const el=document.getElementById(id);el.innerHTML='';
+  const W=el.clientWidth||600,H=o.h||240,m={t:24,r:6,b:28,l:42};
+  const x=d3.scaleBand().domain(rows.map(d=>d.x)).range([m.l,W-m.r]).padding(.22);
+  const e=d3.extent(rows,d=>d.y);
+  const y=d3.scaleLinear().domain([Math.min(0,e[0]),Math.max(0,e[1])]).nice().range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  const every=Math.ceil(rows.length/Math.max(1,Math.floor((W-m.l)/48)));
+  axes(svg,x,y,W,H,m,rows.map(d=>d.x).filter((_,i)=>i%every===0),xf);
+  const tip=d3.select(el).append('div').attr('class','tip');
+  const defs=svg.append('defs'),gr=defs.append('linearGradient').attr('id',id+'gr').attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
+  gr.append('stop').attr('offset','0%').attr('stop-color',C.azul);gr.append('stop').attr('offset','100%').attr('stop-color',C.roxo);
+  svg.selectAll('rect.b').data(rows).join('rect').attr('class','b').attr('x',d=>x(d.x)).attr('width',x.bandwidth())
+    .attr('y',d=>y(Math.max(0,d.y))).attr('height',d=>Math.abs(y(d.y)-y(0))).attr('rx',Math.min(5,x.bandwidth()/3))
+    .attr('fill',d=>d.y>=0?`url(#${id}gr)`:C.bad)
+    .on('pointermove',(ev,d)=>{const[px,py]=d3.pointer(ev,el);tip.text(o.tip?o.tip(d):xf(d.x)+' · '+pct(d.y));place(tip,el,px,py,W)})
+    .on('pointerleave',()=>tip.style('display','none'));
+  if(o.labels!==false&&x.bandwidth()>28)svg.selectAll('text.v').data(rows).join('text').attr('class','v').attr('x',d=>x(d.x)+x.bandwidth()/2).attr('y',d=>d.y>=0?y(d.y)-6:y(d.y)+14).attr('text-anchor','middle').attr('font-size',11).attr('font-weight',700).attr('fill','#1E293B').text(d=>pct(d.y));
+}
+function lines(id,series){
+  const el=document.getElementById(id);el.innerHTML='';
+  const meses=Array.from(new Set(series.flatMap(s=>s.pts.map(p=>p.m)))).sort();
+  const W=el.clientWidth||600,H=280,m={t:16,r:12,b:28,l:42};
+  const x=d3.scalePoint().domain(meses).range([m.l,W-m.r]);
+  const all=series.flatMap(s=>s.pts.map(p=>p.v));
+  const y=d3.scaleLinear().domain([Math.min(0,d3.min(all)),Math.max(0,d3.max(all))]).nice().range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  const every=Math.ceil(meses.length/Math.max(1,Math.floor((W-m.l)/54)));
+  axes(svg,x,y,W,H,m,meses.filter((_,i)=>i%every===0),mes);
+  const ln=d3.line().x(p=>x(p.m)).y(p=>y(p.v));
+  series.forEach(s=>{svg.append('path').attr('d',ln(s.pts)).attr('fill','none').attr('stroke',s.cor).attr('stroke-width',2.5);
+    svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('cx',p=>x(p.m)).attr('cy',p=>y(p.v)).attr('r',3).attr('fill','#fff').attr('stroke',s.cor).attr('stroke-width',2)});
+  const tip=d3.select(el).append('div').attr('class','tip');
+  const guide=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke','#CBD5E1').attr('stroke-dasharray','3 3').style('display','none');
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
+    .on('pointermove',ev=>{const[px,py]=d3.pointer(ev,el);const k=meses.reduce((b,c)=>Math.abs(x(c)-px)<Math.abs(x(b)-px)?c:b,meses[0]);
+      guide.style('display',null).attr('x1',x(k)).attr('x2',x(k));
+      tip.text(mes(k)+' · '+series.map(s=>{const p=s.pts.find(q=>q.m===k);return s.nome+' '+(p?pct(p.v):'s/ dado')}).join(' · '));place(tip,el,x(k),py,W)})
+    .on('pointerleave',()=>{tip.style('display','none');guide.style('display','none')});
+}
+{
+const views=['mercado','ticket','mundo','tendencias','segmentos','expectativa','lojas','semana','boletim','metodologia'];
+let cur=null;
+const show=(want)=>{let h=typeof want==='string'?want:'';if(!h){try{h=location.hash.slice(1)}catch(e){}}const v=views.includes(h)?h:(cur||'mercado');cur=v;
+ document.querySelectorAll('.tabpane').forEach(p=>p.hidden=!(p.dataset.tab===v||(v==='mercado'&&p.dataset.tab==='mercado-dados')));
+ document.querySelectorAll('.tabs a, .side a.it').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ window.dispatchEvent(new Event('resize'))};
+addEventListener('hashchange',()=>show());show();
+const goTab=(e)=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const k=a.getAttribute('href').slice(1);if(!views.includes(k))return;e.preventDefault();show(k);
+ try{history.replaceState(null,'','#'+k)}catch(_){}
+ document.body.classList.remove('menu-on');
+ const pane=[...document.querySelectorAll('.tabpane')].find(p=>!p.hidden);if(pane){const y=pane.getBoundingClientRect().top+window.scrollY-(innerWidth<=900?70:16);if(innerWidth<=900||window.scrollY>y)window.scrollTo({top:Math.max(0,y)})}
+ setTimeout(()=>{if(window.__draw2)window.__draw2()},40)};
+document.addEventListener('click',goTab);
+const mb=document.getElementById('menu-btn');if(mb)mb.addEventListener('click',()=>document.body.classList.toggle('menu-on'));
+const mo=document.getElementById('menu-ov');if(mo)mo.addEventListener('click',()=>document.body.classList.remove('menu-on'));
+const cp=document.getElementById('copiar');cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('press').innerText);cp.textContent='Copiado'}catch(e){cp.textContent='Selecione e copie'}});
+d3.json('data/lojas_cliente.json?v='+Date.now()).then(L=>{
+ const p=v=>(v>0?'+':'')+loc.format('.1f')(v)+'%';const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+ const P=L.periodo||{};if(P.w2){s('l-per',P.w2);s('s-w2','Semana de '+P.w2)}if(P.w1)s('s-w1',P.w1);s('l-merc',p(L.mercado));
+ const D=L.dist;s('l-total',int(D.total));s('l-acima',int(D.acima));s('l-abaixo',int(D.abaixo));s('l-queda',int(D.queda));
+ const pc=k=>Math.round(D[k]/D.total*100);
+ const dist=document.getElementById('l-dist');if(dist)[['acima','#16A34A'],['abaixo','#F59E0B'],['queda','#DC2626']].forEach(([k,c])=>{const e=document.createElement('span');e.style.width=pc(k)+'%';e.style.background=c;e.textContent=k+' '+pc(k)+'%';dist.appendChild(e)});
+ s('l-note','A loja típica cresceu '+p(L.medianaLojas)+' (mediana), mais que o índice do mercado, porque o índice pesa pelo faturamento e as lojas maiores cresceram menos.');
+ const sg=document.getElementById('segs');if(!sg)return;const mx=Math.max(...L.segs.map(x=>Math.abs(x[2])));
+ L.segs.forEach(([n,a,b])=>{const r=document.createElement('div');r.className='hbar';const nm=document.createElement('span');nm.textContent=n;
+  const bar=document.createElement('span');const i=document.createElement('i');i.style.width=Math.abs(b)/mx*100+'%';i.style.background=b>=0?'linear-gradient(90deg,#3B82F6,#7C6FE6)':'#EF4444';bar.appendChild(i);
+  const vb=document.createElement('b');vb.textContent=p(b);vb.className=b>=0?'pos':'neg';const va=document.createElement('span');va.textContent=p(a);va.style.color='#64748B';
+  r.append(nm,bar,vb,va);sg.appendChild(r)});
+});
+
+}
+
+d3.json('data/extras.json?v='+Date.now()).then(X=>d3.csv('data/termometro_dias.csv?v='+Date.now()).then(D=>{
+ const p=v=>(v>0?'+':'')+loc.format('.1f')(v)+'%';const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};const brl=v=>'R$ '+loc.format(',.2f')(v);
+ const I=X.ipca,li=I[I.length-1];s('x-ipca',loc.format('.2f')(li[2])+'%');s('x-ipca-s','até '+mes(li[0]));s('x-fora',loc.format('.2f')(li[4])+'%');
+ const c=X.cpi_us[X.cpi_us.length-1];s('x-cpi',loc.format('.1f')(c[1])+'%');s('x-cpi-s','food away from home até '+mes(c[0]));
+ s('x-icva',p(X.icva.varejo_real));s('x-icva-s','varejo em '+mes(X.icva.mes)+', já sem a inflação');
+ s('x-real','Leitura: com o preço de comer fora subindo '+loc.format('.1f')(li[4])+'% em 12 meses, a loja precisa faturar pelo menos isso a mais que no ano passado só para vender o mesmo volume. O Termômetro compara com as 4 semanas anteriores, então a inflação de um mês (cerca de '+loc.format('.1f')(li[3])+'%) quase não pesa nele.');
+ const T=X.ticket_semanas,tf=T[0],tl=T[T.length-1];
+ s('t-ult',brl(tl[1]));s('t-ult-s','semana de '+dd(tl[0]));s('t-pri',brl(tf[1]));s('t-pri-s','semana de '+dd(tf[0]));
+ s('t-vpl',loc.format('.1f')(tl[2]));s('t-vpl-s','era '+loc.format('.1f')(tf[2])+' na semana de '+dd(tf[0]));
+ const dt=(tl[1]/tf[1]-1)*100,dv=(tl[2]/tf[2]-1)*100;s('t-puxou',Math.abs(dv)>Math.abs(dt)?'Mais pedidos':'Ticket maior');s('t-puxou-s','vendas por loja '+p(dv)+' e ticket '+p(dt)+' desde a 1ª semana');
+ const rows=D.filter(d=>d.ticket).map(d=>({data:d.data,ticket:+d.ticket,vpl:+d.vendas_por_loja,dia:d.dia_semana}));
+ const draw2=()=>{
+  lines('g-ext',[{nome:'Brasil',cor:'#3B82F6',pts:window.__ib||[]},{nome:'EUA',cor:'#7C6FE6',pts:window.__us||[]},{nome:'Europa',cor:'#14B8A6',pts:X.eu.map(e=>({m:e[0],v:e[1]}))}]);
+  lines('g-infl',[{nome:'Comer fora',cor:'#DC2626',pts:I.map(e=>({m:e[0],v:e[4]}))},{nome:'IPCA geral',cor:'#94A3B8',pts:I.map(e=>({m:e[0],v:e[2]}))}]);
+  simple('g-ticket',rows.map(r=>({x:r.data,y:r.ticket,d:r})),v=>'R$ '+loc.format(',.0f')(v),r=>r.d.dia+' '+dl(r.x)+' · '+brl(r.y));
+  simple('g-vpl',rows.map(r=>({x:r.data,y:r.vpl,d:r})),v=>loc.format('.0f')(v),r=>r.d.dia+' '+dl(r.x)+' · '+loc.format('.1f')(r.y)+' vendas por loja');
+ };
+ window.__draw2=draw2;draw2();let t2;addEventListener('resize',()=>{clearTimeout(t2);t2=setTimeout(draw2,200)});addEventListener('hashchange',()=>setTimeout(draw2,30));
+ const cb=document.getElementById('cal');X.calendario.forEach(([d,w,r,n])=>{const tr=cb.insertRow();[dl(d),w,r==null?'fora do padrão':p(r)+' (média normal)',n].forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(j===3){td.style.whiteSpace='normal';td.style.textAlign='left'}if(j===2&&r==null)td.style.color='#D97706'})});
+ const ag=document.getElementById('agenda');X.agenda.forEach(([d,n])=>{const pe=document.createElement('p');pe.style.margin='8px 0';const b=document.createElement('b');b.textContent=dl(d)+': ';pe.append(b,document.createTextNode(n));ag.appendChild(pe)});
+}));
+function simple(id,rows,yf,tipf){const el=document.getElementById(id);if(!el||!el.clientWidth)return;el.innerHTML='';const W=el.clientWidth,H=240,m={t:16,r:12,b:28,l:60};
+ const x=d3.scalePoint().domain(rows.map(r=>r.x)).range([m.l,W-m.r]);const e=d3.extent(rows,r=>r.y);const y=d3.scaleLinear().domain([e[0]*0.92,e[1]*1.04]).nice().range([H-m.b,m.t]);
+ const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+ svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(yf).tickSize(-(W-m.l-m.r)));
+ const every=Math.ceil(rows.length/Math.max(1,Math.floor((W-m.l)/48)));
+ svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10).tickValues(rows.map(r=>r.x).filter((_,i)=>i%every===0)).tickFormat(dd));
+ svg.append('path').attr('d',d3.line().x(r=>x(r.x)).y(r=>y(r.y))(rows)).attr('fill','none').attr('stroke','#3B82F6').attr('stroke-width',2.5);
+ const tip=d3.select(el).append('div').attr('class','tip');
+ svg.selectAll('circle').data(rows).join('circle').attr('cx',r=>x(r.x)).attr('cy',r=>y(r.y)).attr('r',4).attr('fill','#fff').attr('stroke','#3B82F6').attr('stroke-width',2)
+  .on('pointermove',(ev,r)=>{const[px,py]=d3.pointer(ev,el);tip.text(tipf(r));place(tip,el,px,py,W)}).on('pointerleave',()=>tip.style('display','none'));}
+
+d3.json('data/extras.json?v='+Date.now()).then(X=>{const E=X.exp2027;if(!E)return;
+ const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};const f1=v=>loc.format('.1f')(v);const sg=v=>(v>0?'+':'')+f1(v)+'%';
+ s('e-2026','R$ '+E.historico[2][1]+' bi');s('e-pib',sg(E.premissas.pib));s('e-ipca',loc.format('.2f')(E.premissas.ipca)+'%');s('e-selic',loc.format('.0f')(E.premissas.selic)+'% a.a.');
+ const box=document.getElementById('cenarios');E.cenarios.forEach(c=>{const d=document.createElement('div');d.className='cc';d.style.borderTopColor=c.cor;
+  const h=document.createElement('div');h.className='cn';h.textContent=c.nome;h.style.color=c.cor;
+  const v=document.createElement('div');v.className='cv';v.textContent='R$ '+c.bi+' bi';
+  const n=document.createElement('div');n.className='cs';n.textContent=sg(c.nominal)+' em reais · '+sg(c.real)+' já sem a inflação';
+  const t=document.createElement('p');t.textContent=c.txt;d.append(h,v,n,t);box.appendChild(d)});
+ const tb=document.getElementById('acomp');['jan/27','fev/27','mar/27','abr/27','mai/27','jun/27'].forEach(m=>{const tr=tb.insertRow();[m,...E.cenarios.map(c=>sg(c.nominal)),'aguardando dados'].forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(j===4){td.style.textAlign='left';td.style.color='#94A3B8'}})});
+ const ul=document.getElementById('e-fontes');E.fontes.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+ const drawE=()=>{const el=document.getElementById('g-exp');if(!el||!el.clientWidth)return;el.innerHTML='';const W=el.clientWidth,H=260,m={t:24,r:12,b:44,l:48};
+  const bars=E.historico.map(h=>({k:h[0],v:h[1],c:h[2]==='realizado'?'#94A3B8':'#7C6FE6',lbl:h[2]==='realizado'?'':'proj.'})).concat(E.cenarios.map(c=>({k:'2027 '+c.nome,v:c.bi,c:c.cor,lbl:''})));
+  const x=d3.scaleBand().domain(bars.map(b=>b.k)).range([m.l,W-m.r]).padding(.28);const y=d3.scaleLinear().domain([0,d3.max(bars,b=>b.v)*1.12]).range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r)));
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat(k=>W<560?k.replace('2027 ','').replace('Pessimista','Pess.').replace('Otimista','Otim.'):k));
+  svg.selectAll('rect.b').data(bars).join('rect').attr('class','b').attr('x',b=>x(b.k)).attr('width',x.bandwidth()).attr('y',b=>y(b.v)).attr('height',b=>y(0)-y(b.v)).attr('rx',6).attr('fill',b=>b.c);
+  svg.selectAll('text.vl').data(bars).join('text').attr('class','vl').attr('x',b=>x(b.k)+x.bandwidth()/2).attr('y',b=>y(b.v)-6).attr('text-anchor','middle').attr('font-size',12).attr('font-weight',700).attr('fill','#1E293B').text(b=>b.v);
+ };
+ drawE();let t3;addEventListener('resize',()=>{clearTimeout(t3);t3=setTimeout(drawE,200)});document.addEventListener('click',()=>setTimeout(drawE,60));
+});
+
+
+d3.json('data/extras.json?v='+Date.now()).then(X=>{const E=X.exp2027;if(!E)return;const b=E.cenarios.find(c=>c.nome==='Base')||E.cenarios[1];const f=v=>(v>0?'+':'')+loc.format('.1f')(v)+'%';
+ const t=document.getElementById('eh-t');if(t)t.textContent='Food service deve faturar R$ '+b.bi+' bi em 2027';
+ const s=document.getElementById('eh-s');if(s)s.textContent='Cenário base: '+f(b.nominal)+' em reais e '+f(b.real)+' já sem a inflação. O setor cresce mais pelo preço do que pelo número de pedidos.';
+ const c=document.getElementById('eh-c');if(c){c.innerHTML='';E.cenarios.forEach(x=>{const d=document.createElement('div');if(x.nome==='Base')d.className='base';const i=document.createElement('i');i.textContent=x.nome;const bb=document.createElement('b');bb.textContent='R$ '+x.bi+' bi';const sm=document.createElement('small');sm.textContent=f(x.nominal);d.append(i,bb,sm);c.appendChild(d)})}
+});
+
+
+d3.json('data/extras.json?v='+Date.now()).then(X=>{const box=document.getElementById('tend');if(!box||!X.tendencias)return;X.tendencias.forEach(t=>{const c=document.createElement('div');c.className='tc';const add=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;c.appendChild(e);return e};add('span','tt',t.tag);add('h3','',t.titulo);const n=add('div','tn',t.num);const sm=document.createElement('small');sm.textContent=t.num_s;n.appendChild(sm);add('p','',t.texto);const a=add('p','ta','');const b=document.createElement('b');b.textContent='O que fazer: ';a.append(b,document.createTextNode(t.acao));add('div','tf','Fonte: '+t.fonte);box.appendChild(c)})});
+
+
+</script>
+</body>
+</html>
