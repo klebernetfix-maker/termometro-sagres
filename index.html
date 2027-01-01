@@ -249,14 +249,14 @@ footer .wrap{max-width:none}
       <div class="kpi"><div class="t">Vendas por loja por dia · última semana</div><div class="v" id="t-vpl">—</div><div class="s" id="t-vpl-s">—</div></div>
       <div class="kpi"><div class="t">O que puxou</div><div class="v" style="font-size:22px" id="t-puxou">—</div><div class="s" id="t-puxou-s">—</div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Ticket médio por dia (R$)</h3><p class="sub">Dias com poucas lojas abertas, como 24 e 25/12, mudam o ticket porque muda o tipo de loja que abriu.</p><div class="chart" id="g-ticket" role="img" aria-label="Ticket médio por dia"></div></div>
+    <div class="card" style="margin-top:16px"><h3>Ticket médio por dia (R$)</h3><p class="sub">Dias com poucas lojas abertas, como 24, 25 e 31/12, mudam o ticket porque muda o tipo de loja que abriu.</p><div class="chart" id="g-ticket" role="img" aria-label="Ticket médio por dia"></div></div>
     <div class="card" style="margin-top:16px"><h3>Vendas por loja por dia</h3><p class="sub">Média de vendas de cada loja aberta no dia.</p><div class="chart" id="g-vpl" role="img" aria-label="Vendas por loja por dia"></div></div>
   </section></div>
 
   <div class="tabpane" data-tab="semana" hidden><section class="block">
-    <div class="sec-h"><div><h2>Próxima semana</h2><p>O que esperar de 28/12 a 03/01 e as datas que mexem com o movimento. A referência é a média de cada dia da semana nas semanas normais de dezembro (30/11 a 20/12). É uma estimativa, não uma previsão exata.</p></div></div>
+    <div class="sec-h"><div><h2>Próxima semana</h2><p>O que esperar de <span id="cal-per">segunda a domingo</span> e as datas que mexem com o movimento. A referência é a média de cada dia da semana nas semanas normais de dezembro (30/11 a 20/12). É uma estimativa, não uma previsão exata.</p></div></div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th>Data</th><th>Dia</th><th>Referência do dia</th><th style="text-align:left">O que considerar</th></tr></thead><tbody id="cal"></tbody></table></div>
-      <p class="note">Em feriados e vésperas a referência não vale: o número de lojas abertas muda muito, como aconteceu em 24 e 25/12.</p></div>
+      <p class="note">Em feriados e vésperas a referência não vale: o número de lojas abertas muda muito, como aconteceu em 24, 25 e 31/12. Em janeiro, a comparação com as 4 semanas anteriores ainda inclui Natal e Ano-Novo, e isso pode distorcer o índice.</p></div>
     <div class="card" style="margin-top:16px"><h3>Datas que mexem com o movimento</h3><div id="agenda"></div></div>
   </section></div>
 
@@ -283,13 +283,13 @@ footer .wrap{max-width:none}
   </section></div>
 
   <div class="tabpane" data-tab="segmentos" hidden><section class="block">
-    <div class="sec-h"><div><h2>Segmentos</h2><p>Índice médio das lojas de cada segmento, contra a média das 4 semanas anteriores. Semana do Natal comparada com a semana anterior.</p></div></div>
-    <div class="card"><div class="hbar hd"><span>Segmento</span><span id="s-w2">Semana de 21 a 26/12</span><span>Índice</span><span id="s-w1">14 a 20/12</span></div><div id="segs"></div>
+    <div class="sec-h"><div><h2>Segmentos</h2><p>Índice médio das lojas de cada segmento, contra a média das 4 semanas anteriores. A última semana aparece ao lado da anterior.</p></div></div>
+    <div class="card"><div class="hbar hd"><span>Segmento</span><span id="s-w2">Última semana</span><span>Índice</span><span id="s-w1">Anterior</span></div><div id="segs"></div>
     <p class="note">Segmentos com base no tipo de estabelecimento. Só aparecem índices gerais, sem identificar lojas.</p></div>
   </section></div>
 
   <div class="tabpane" data-tab="lojas" hidden><section class="block">
-    <div class="sec-h"><div><h2>Lojas x mercado</h2><p>Semana de <span id="l-per">21 a 26/12</span>. Cada loja comparada com a própria média das 4 semanas anteriores, e o resultado comparado com o índice do mercado (<span id="l-merc">+17,3%</span>).</p></div></div>
+    <div class="sec-h"><div><h2>Lojas x mercado</h2><p>Semana de <span id="l-per">—</span>. Cada loja comparada com a própria média das 4 semanas anteriores, e o resultado comparado com o índice do mercado (<span id="l-merc">—</span>).</p></div></div>
     <div class="kpis" style="margin-top:0">
       <div class="kpi"><div class="t">Lojas analisadas</div><div class="v" id="l-total">—</div><div class="s">com venda em 3 dias ou mais na semana</div></div>
       <div class="kpi"><div class="t">Acima do mercado</div><div class="v pos" id="l-acima">—</div><div class="s">cresceram mais que o mercado</div></div>
@@ -302,12 +302,12 @@ footer .wrap{max-width:none}
   <div class="tabpane" data-tab="boletim" hidden><section class="block">
     <div class="sec-h"><div><h2>Resumo da semana</h2><p>Texto pronto com os números gerais da semana, para ler ou compartilhar.</p></div><button class="copy" id="copiar">Copiar texto</button></div>
     <article class="card press" id="press">
-      <div class="sub" style="color:var(--azul);font-weight:700">Termômetro do Mercado Food Service · Semana de 21 a 26 de dezembro de 2026</div>
-      <h3>Semana do Natal aquece bares e restaurantes, com alta média de 17,3%</h3>
-      <p>As vendas de bares, restaurantes e delivery acompanhados pela Sagres Automação ficaram, em média, 17,3% acima das quatro semanas anteriores na semana do Natal, o melhor resultado semanal de dezembro, acima dos 13,6% da semana anterior.</p>
-      <p>O pico foi na segunda-feira, 21, com alta de 40,4%, puxada pelas confraternizações de fim de ano. Na véspera e no dia de Natal o movimento caiu, como esperado, e o sábado, 26, fechou 10,9% abaixo da média. Sorveterias e açaís lideraram a semana, seguidos por bares e petiscarias.</p>
-      <p>Em dezembro, até o dia 26, o índice médio foi de 12,4%, com 25 dos 27 dias acima da média. No dado oficial mais recente, o IBGE registrou alta de 3,9% no volume de serviços de alimentação em outubro.</p>
-      <div class="src">Metodologia: faturamento de cada estabelecimento comparado com a média das quatro semanas anteriores no mesmo dia da semana. Base: cerca de 480 estabelecimentos por dia. Fontes: Sagres Automação; IBGE, Pesquisa Mensal de Serviços. Contato: Sagres Automação, (43) 99698-0026.</div>
+      <div class="sub" style="color:var(--azul);font-weight:700">Termômetro do Mercado Food Service · Fechamento de dezembro de 2026</div>
+      <h3>Food service fecha dezembro com alta média de 12,1%</h3>
+      <p>As vendas de bares, restaurantes e delivery acompanhados pela Sagres Automação ficaram, em média, 12,1% acima das quatro semanas anteriores em dezembro. Dos 31 dias do mês, 27 fecharam acima da média.</p>
+      <p>O melhor momento foi a semana de 21 a 27, com alta média de 14,6% e pico de 40,5% na segunda-feira, 21. Entre 28 e 30, o movimento seguiu aquecido, com altas de 14% a 19%. Na véspera de Ano-Novo, com menos lojas abertas, o índice caiu 5,0%.</p>
+      <p>De 25 a 31, sorveterias e açaís lideraram (+54,8%), seguidos por japoneses (+13,7%) e hamburguerias e lanchonetes (+11,0%). O ticket médio de dezembro foi de R$ 74,72.</p>
+      <div class="src">Metodologia: faturamento de cada estabelecimento comparado com a média das quatro semanas anteriores no mesmo dia da semana. Base: cerca de 470 estabelecimentos por dia. Fonte: Sagres Automação. Contato: Sagres Automação, (43) 99698-0026.</div>
     </article>
   </section></div>
 
@@ -317,7 +317,7 @@ footer .wrap{max-width:none}
     <div class="method">
       <div class="card"><div class="num">1</div><h3>Mesma loja, mesmo dia</h3><p>Cada estabelecimento é comparado com ele mesmo: o faturamento do dia contra a média das 4 semanas anteriores no mesmo dia da semana. O dia começa às 4h, para incluir a madrugada.</p></div>
       <div class="card"><div class="num">2</div><h3>Sem distorções</h3><p>Cada loja entra limitada a 2 vezes a própria média, e só participam lojas com venda em pelo menos 2 das 4 semanas. Assim, aberturas e picos isolados não puxam o índice.</p></div>
-      <div class="card"><div class="num">3</div><h3>Contexto oficial</h3><p>Brasil: IBGE, Pesquisa Mensal de Serviços (SIDRA, tabela 8688, Alimentação). EUA: U.S. Census Bureau, via FRED (série RSFSDPN).</p></div>
+      <div class="card"><div class="num">3</div><h3>Contexto oficial</h3><p>Brasil: IBGE, Pesquisa Mensal de Serviços (SIDRA, tabela 8688, Alimentação). EUA: U.S. Census Bureau, via FRED (série RSFSDPN). Europa: Eurostat, faturamento de restaurantes e bares.</p></div>
     </div>
   </section>
   </div>
@@ -521,7 +521,7 @@ d3.json('data/lojas_cliente.json?v='+Date.now()).then(L=>{
  const D=L.dist;s('l-total',int(D.total));s('l-acima',int(D.acima));s('l-abaixo',int(D.abaixo));s('l-queda',int(D.queda));
  const pc=k=>Math.round(D[k]/D.total*100);
  const dist=document.getElementById('l-dist');if(dist)[['acima','#16A34A'],['abaixo','#F59E0B'],['queda','#DC2626']].forEach(([k,c])=>{const e=document.createElement('span');e.style.width=pc(k)+'%';e.style.background=c;e.textContent=k+' '+pc(k)+'%';dist.appendChild(e)});
- s('l-note','A loja típica cresceu '+p(L.medianaLojas)+' (mediana), mais que o índice do mercado, porque o índice pesa pelo faturamento e as lojas maiores cresceram menos.');
+ const df=L.medianaLojas-L.mercado;s('l-note','A loja típica (mediana) variou '+p(L.medianaLojas)+', '+(Math.abs(df)<=0.5?'praticamente igual ao':df>0?'acima do':'abaixo do')+' índice do mercado ('+p(L.mercado)+').');
  const sg=document.getElementById('segs');if(!sg)return;const mx=Math.max(...L.segs.map(x=>Math.abs(x[2])));
  L.segs.forEach(([n,a,b])=>{const r=document.createElement('div');r.className='hbar';const nm=document.createElement('span');nm.textContent=n;
   const bar=document.createElement('span');const i=document.createElement('i');i.style.width=Math.abs(b)/mx*100+'%';i.style.background=b>=0?'linear-gradient(90deg,#3B82F6,#7C6FE6)':'#EF4444';bar.appendChild(i);
@@ -545,7 +545,7 @@ d3.json('data/extras.json?v='+Date.now()).then(X=>d3.csv('data/termometro_dias.c
   s('f-selic',loc.format('.2f')(X.financeiro.selic[1])+'% a.a.');s('f-selic-s','em '+dd(X.financeiro.selic[0]));
   s('f-note','Dólar mais alto encarece trigo, queijo, óleo e embalagem, e aperta a margem. Bolsa em queda costuma vir antes de consumo mais fraco. Fontes: '+X.financeiro.fontes)}
  const T=X.ticket_semanas,tf=T[0],tl=T[T.length-1];
- s('t-ult',brl(tl[1]));s('t-ult-s','semana de '+dd(tl[0]));s('t-pri',brl(tf[1]));s('t-pri-s','semana de '+dd(tf[0]));
+ s('t-ult',brl(tl[1]));s('t-ult-s','semana de '+dd(tl[0])+(tl[3]<7?' · parcial, '+tl[3]+(tl[3]===1?' dia':' dias'):''));s('t-pri',brl(tf[1]));s('t-pri-s','semana de '+dd(tf[0]));
  s('t-vpl',loc.format('.1f')(tl[2]));s('t-vpl-s','era '+loc.format('.1f')(tf[2])+' na semana de '+dd(tf[0]));
  const dt=(tl[1]/tf[1]-1)*100,dv=(tl[2]/tf[2]-1)*100;s('t-puxou',Math.abs(dv)>Math.abs(dt)?'Mais pedidos':'Ticket maior');s('t-puxou-s','vendas por loja '+p(dv)+' e ticket '+p(dt)+' desde a 1ª semana');
  const rows=D.filter(d=>d.ticket).map(d=>({data:d.data,ticket:+d.ticket,vpl:+d.vendas_por_loja,dia:d.dia_semana}));
@@ -557,8 +557,11 @@ d3.json('data/extras.json?v='+Date.now()).then(X=>d3.csv('data/termometro_dias.c
   simple('g-vpl',rows.map(r=>({x:r.data,y:r.vpl,d:r})),v=>loc.format('.0f')(v),r=>r.d.dia+' '+dl(r.x)+' · '+loc.format('.1f')(r.y)+' vendas por loja');
  };
  window.__draw2=draw2;draw2();let t2;addEventListener('resize',()=>{clearTimeout(t2);t2=setTimeout(draw2,200)});addEventListener('hashchange',()=>setTimeout(draw2,30));
- const cb=document.getElementById('cal');X.calendario.forEach(([d,w,r,n])=>{const tr=cb.insertRow();[dl(d),w,r==null?'fora do padrão':p(r)+' (média normal)',n].forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(j===3){td.style.whiteSpace='normal';td.style.textAlign='left'}if(j===2&&r==null)td.style.color='#D97706'})});
- const ag=document.getElementById('agenda');X.agenda.forEach(([d,n])=>{const pe=document.createElement('p');pe.style.margin='8px 0';const b=document.createElement('b');b.textContent=dl(d)+': ';pe.append(b,document.createTextNode(n));ag.appendChild(pe)});
+ const cb=document.getElementById('cal');const ult=D[D.length-1].data,seg=new Date(ult+'T00:00:00Z');seg.setUTCDate(seg.getUTCDate()+(8-seg.getUTCDay())%7+(seg.getUTCDay()===1?7:0));
+ const prox=d3.range(7).map(i=>{const t=new Date(seg);t.setUTCDate(t.getUTCDate()+i);const k=t.toISOString().slice(0,10),w=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i];return X.calendario.find(c=>c[0]===k)||[k,w,X.ref_dia_semana[w],'']});
+ s('cal-per',dd(prox[0][0])+' a '+dd(prox[6][0]));
+ prox.forEach(([d,w,r,n])=>{const tr=cb.insertRow();[dl(d),w,r==null?'fora do padrão':p(r)+' (média normal)',n].forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(j===3){td.style.whiteSpace='normal';td.style.textAlign='left'}if(j===2&&r==null)td.style.color='#D97706'})});
+ const ag=document.getElementById('agenda');X.agenda.filter(a=>a[0]>ult).forEach(([d,n])=>{const pe=document.createElement('p');pe.style.margin='8px 0';const b=document.createElement('b');b.textContent=dl(d)+': ';pe.append(b,document.createTextNode(n));ag.appendChild(pe)});
 }));
 function simple(id,rows,yf,tipf){const el=document.getElementById(id);if(!el||!el.clientWidth)return;el.innerHTML='';const W=el.clientWidth,H=240,m={t:16,r:12,b:28,l:60};
  const x=d3.scalePoint().domain(rows.map(r=>r.x)).range([m.l,W-m.r]);const e=d3.extent(rows,r=>r.y);const y=d3.scaleLinear().domain([e[0]*0.92,e[1]*1.04]).nice().range([H-m.b,m.t]);
@@ -573,7 +576,7 @@ function simple(id,rows,yf,tipf){const el=document.getElementById(id);if(!el||!e
 
 d3.json('data/extras.json?v='+Date.now()).then(X=>{const E=X.exp2027;if(!E)return;
  const s=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};const f1=v=>loc.format('.1f')(v);const sg=v=>(v>0?'+':'')+f1(v)+'%';
- s('e-2026','R$ '+E.historico[2][1]+' bi');s('e-pib',sg(E.premissas.pib));s('e-ipca',loc.format('.2f')(E.premissas.ipca)+'%');s('e-selic',loc.format('.0f')(E.premissas.selic)+'% a.a.');
+ s('e-2026','R$ '+E.historico[2][1]+' bi');s('e-pib',sg(E.premissas.pib));s('e-ipca',loc.format('.2f')(E.premissas.ipca)+'%');s('e-selic',loc.format('.2f')(E.premissas.selic)+'% a.a.');
  const box=document.getElementById('cenarios');E.cenarios.forEach(c=>{const d=document.createElement('div');d.className='cc';d.style.borderTopColor=c.cor;
   const h=document.createElement('div');h.className='cn';h.textContent=c.nome;h.style.color=c.cor;
   const v=document.createElement('div');v.className='cv';v.textContent='R$ '+c.bi+' bi';
